@@ -1,0 +1,332 @@
+{% extends "base.html" %}
+
+{% block title %}LegalMetrix | Smart AI Legal Metrology Platform{% endblock %}
+
+{% block head %}
+<!-- Leaflet CSS for Map -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+{% endblock %}
+
+{% block content %}
+<!-- INSTAGRAM / LINKEDIN STYLE HIGHLIGHT STORY CHIPS -->
+<div class="story-highlights-bar">
+    <a href="#scannerSection" class="story-chip">
+        <div class="story-ring">
+            <div class="story-icon">🔍</div>
+        </div>
+        <span>AI Scanner</span>
+    </a>
+    <a href="{{ url_for('scan') }}" class="story-chip">
+        <div class="story-ring">
+            <div class="story-icon">📦</div>
+        </div>
+        <span>Dataset Match</span>
+    </a>
+    <a href="#mapSection" class="story-chip">
+        <div class="story-ring">
+            <div class="story-icon">📍</div>
+        </div>
+        <span>Geotag Map</span>
+    </a>
+    <a href="{{ url_for('dashboard') }}" class="story-chip">
+        <div class="story-ring">
+            <div class="story-icon">📊</div>
+        </div>
+        <span>Analytics</span>
+    </a>
+    <a href="{{ url_for('violation_page') }}" class="story-chip">
+        <div class="story-ring">
+            <div class="story-icon">⚠️</div>
+        </div>
+        <span>Violations</span>
+    </a>
+    <a href="{{ url_for('reports') }}" class="story-chip">
+        <div class="story-ring">
+            <div class="story-icon">📑</div>
+        </div>
+        <span>PDF Reports</span>
+    </a>
+</div>
+
+<!-- ROLE ACCESS SCOPE BANNER -->
+<div style="margin-bottom: 20px; background: {% if session.get('user', {}).get('role') == 'admin' %}linear-gradient(90deg, #1e3a8a, #2563eb){% else %}linear-gradient(90deg, #065f46, #059669){% endif %}; color: #ffffff; padding: 12px 20px; border-radius: var(--radius-sm); display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 14px rgba(0,0,0,0.15);">
+    <div style="display: flex; align-items: center; gap: 10px;">
+        <span style="font-size: 20px;">{% if session.get('user', {}).get('role') == 'admin' %}👑{% else %}🔍{% endif %}</span>
+        <div>
+            <strong style="font-size: 14px;">
+                {% if session.get('user', {}).get('role') == 'admin' %}
+                Administrator Mode (Global System Access)
+                {% else %}
+                Field Inspector Portal — Scoped to {{ session.get('user', {}).get('name') }}
+                {% endif %}
+            </strong>
+            <p style="font-size: 12px; opacity: 0.9; margin: 0;">
+                {% if session.get('user', {}).get('role') == 'admin' %}
+                Viewing all global inspections, full scan history, and statutory risk analytics across all regional officers.
+                {% else %}
+                Filtered view active: Showing only inspections, scans, and violation logs recorded by {{ session.get('user', {}).get('name') }}.
+                {% endif %}
+            </p>
+        </div>
+    </div>
+    <span class="badge" style="background: rgba(255,255,255,0.2); color: #ffffff; border: none; font-size: 12px;">
+        {{ session.get('user', {}).get('badge', 'Active Session') }}
+    </span>
+</div>
+
+<!-- HERO SECTION WITH LEGAL METROLOGY CERTIFICATION EMBLEMS -->
+<section class="hero" style="margin-bottom: 30px;">
+    <div class="hero-grid" style="display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 32px; align-items: center;">
+        <div>
+            <p class="eyebrow" style="color: var(--primary); font-weight: 800; font-size: 12px; letter-spacing: 1.5px;">― STATUTORY LEGAL METROLOGY AI ENFORCEMENT</p>
+            <h1 style="font-family: 'Outfit', sans-serif; font-size: 40px; font-weight: 800; line-height: 1.18; color: var(--text-dark); margin-top: 6px;">
+                Inspect packaged commodities<br>
+                <span style="color: var(--primary);">in seconds with AI precision.</span>
+            </h1>
+            <p class="hero-desc" style="color: var(--text-muted); font-size: 15px; margin: 16px 0 24px; line-height: 1.6;">
+                Upload packaged commodity product labels to instantly extract mandatory statutory declarations (MRP, Net Qty, Mfg Date, Packer Details under Legal Metrology Rules 2011), detect violations, and generate official compliance reports.
+            </p>
+            <div class="hero-actions" style="display: flex; gap: 14px;">
+                <a href="#scannerSection" class="btn btn-primary">
+                    <span>🔍</span> Start Label Scan
+                </a>
+                <a href="#mapSection" class="btn btn-secondary">
+                    <span>📍</span> Inspection Map
+                </a>
+            </div>
+        </div>
+
+        <!-- LEGAL METROLOGY EMBLEM CARD -->
+        <div class="hero-badge-card" style="background: #ffffff; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 20px; box-shadow: var(--shadow-md); text-align: center;">
+            <div style="display: flex; justify-content: center; gap: 16px; margin-bottom: 12px;">
+                <img src="{{ url_for('static', filename='images/legal_metrology_scale.jpg') }}" alt="Legal Metrology Registration Scale" style="height: 110px; border-radius: 12px; object-fit: contain; box-shadow: var(--shadow-sm);">
+                <img src="{{ url_for('static', filename='images/oiml_emblem.jpg') }}" alt="OIML International Legal Metrology Emblem" style="height: 110px; border-radius: 12px; object-fit: contain; box-shadow: var(--shadow-sm);">
+            </div>
+            <h4 style="font-size: 15px; font-weight: 800; color: var(--text-dark);">Legal Metrology Registration & OIML Compliant</h4>
+            <div class="status-large" style="display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: var(--primary); margin-top: 6px; background: var(--bg-card-light); padding: 4px 14px; border-radius: 20px;">
+                <span class="status-dot"></span> CERTIFIED ENGINE READY
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- MILESTONES OF IMPACT WITH LEGAL METROLOGY WEB ASSETS -->
+<section style="margin: 36px 0 44px;">
+    <div style="margin-bottom: 20px;">
+        <span style="font-size: 11px; font-weight: 800; color: var(--primary); letter-spacing: 2px; text-transform: uppercase;">― STATUTORY AUDIT CAPABILITIES</span>
+        <h2 style="font-family: 'Outfit', sans-serif; font-size: 30px; font-weight: 800; color: var(--text-dark); margin-top: 4px;">Milestones of Impact</h2>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
+        <!-- Card 1: Light Mint Card -->
+        <div style="background: var(--bg-card-light); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 24px; color: var(--text-dark);">
+            <span style="font-size: 12px; font-weight: 800; color: var(--primary); text-transform: uppercase; letter-spacing: 0.5px;">Phase 1 // Preprocessing</span>
+            <h3 style="font-size: 20px; font-weight: 800; color: var(--text-dark); margin: 6px 0;">OpenCV Image Enhancement</h3>
+            <p style="font-size: 13px; color: var(--text-muted); line-height: 1.5;">Automated contrast CLAHE adjustment, adaptive thresholding, and sharpening for low-light product packaging panels.</p>
+        </div>
+
+        <!-- Card 2: Light Green Accent Highlight Card -->
+        <div class="card-lime-highlight" style="background: #d1fae5; border: 1px solid #a7f3d0; border-radius: var(--radius-md); padding: 24px; color: #065f46;">
+            <span style="font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: #047857;">Phase 2 // Rule Engine</span>
+            <h3 style="font-size: 20px; font-weight: 800; margin: 6px 0; color: #064e3b;">Rule 6, 8, 9 & 13 Verification</h3>
+            <p style="font-size: 13px; line-height: 1.5; font-weight: 500; color: #065f46;">Strict MM/YYYY date format checks, unit normalization (e.g. 5 kg = 5000 g), and numeric overcharge verification.</p>
+        </div>
+
+        <!-- Card 3: Crisp White Card -->
+        <div style="background: #ffffff; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 24px; box-shadow: var(--shadow-sm);">
+            <span style="font-size: 12px; font-weight: 800; color: var(--primary); text-transform: uppercase; letter-spacing: 0.5px;">Phase 3 // RAG Agent</span>
+            <h3 style="font-size: 20px; font-weight: 800; color: var(--text-dark); margin: 6px 0;">Statutory RAG Legal Audits</h3>
+            <p style="font-size: 13px; color: var(--text-muted); line-height: 1.5;">Evidence-backed statutory explanations, RapidFuzz brand similarity scores, and ReportLab PDF enforcement exports.</p>
+        </div>
+    </div>
+</section>
+
+<!-- PRODUCT LABEL SCANNER -->
+<section class="scanner-card" id="scannerSection">
+    <div class="scanner-header">
+        <div>
+            <h3>Packaged Commodity Label Scanner</h3>
+            <p>Upload a clear photograph of the product packaging or back-label declaration panel.</p>
+        </div>
+        <span class="scan-tag">INSTANT AI ANALYSIS</span>
+    </div>
+
+    <form action="{{ url_for('scan') }}" method="POST" enctype="multipart/form-data" id="scanForm">
+        <div class="upload-area" id="uploadArea">
+            <div class="upload-icon">📤</div>
+            <h3>Drop product label image here</h3>
+            <p>or click to browse files from your device</p>
+            <span class="file-types">Supports JPG, PNG, WEBP • Max file size 10 MB</span>
+            
+            <input type="file" id="fileInput" name="file" accept="image/*" required style="display: none;">
+        </div>
+
+        <div class="preview-box" id="previewBox">
+            <img id="previewImage" src="" alt="Selected label preview">
+            <div class="preview-info">
+                <strong id="fileName">Label_image.jpg</strong>
+                <small style="color: var(--success); font-weight: bold;">✓ Image loaded & ready for Legal Metrology check</small>
+            </div>
+            <button type="button" class="btn-remove" id="btnRemove" title="Remove image">×</button>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">
+            <span>⚡</span> Run Legal Metrology Compliance Scan
+        </button>
+    </form>
+</section>
+
+<!-- INTERACTIVE GEOTAGGED MAP SECTION -->
+<section class="form-card" id="mapSection">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <div>
+            <h2>📍 Interactive Field Inspection Geotagged Map</h2>
+            <p class="map-help">Click anywhere on the map to pinpoint inspection location and register geotagged coordinates.</p>
+        </div>
+        <span class="badge badge-success">GPS OpenStreetMap</span>
+    </div>
+
+    <form method="POST" action="{{ url_for('add_inspection') }}" id="homeInspectionForm">
+        <div id="map"></div>
+
+        <!-- Hidden coordinates -->
+        <input type="hidden" name="latitude" id="latitude">
+        <input type="hidden" name="longitude" id="longitude">
+
+        <p id="coordinates">📍 No location selected. Click map to set inspection coordinates pin.</p>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-top: 14px;">
+            <input type="text" name="inspector" placeholder="Inspector Name" required style="padding: 12px; border: 1px solid var(--border); border-radius: var(--radius-sm);">
+            <input type="text" name="instrument" placeholder="Measuring Instrument / Scale / Pump" required style="padding: 12px; border: 1px solid var(--border); border-radius: var(--radius-sm);">
+            <button type="submit" class="btn btn-primary">
+                <span>📍</span> Record Inspection
+            </button>
+        </div>
+    </form>
+</section>
+
+<!-- STATISTICS GRID -->
+<section class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon green">✓</div>
+        <div class="stat-info">
+            <span>Compliance Rate</span>
+            <div class="number">{{ compliance_rate }}%</div>
+            <small class="positive">↑ Verified Goods</small>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon red">⚠️</div>
+        <div class="stat-info">
+            <span>Violations Logged</span>
+            <div class="number">{{ total_violations }}</div>
+            <small class="negative">Active Offenses</small>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon blue">📍</div>
+        <div class="stat-info">
+            <span>Total Inspections</span>
+            <div class="number">{{ total_inspections }}</div>
+            <small>Field Verification Records</small>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon purple">⚡</div>
+        <div class="stat-info">
+            <span>Avg Scan Speed</span>
+            <div class="number">1.2s</div>
+            <small class="positive">AI OCR Pipeline</small>
+        </div>
+    </div>
+</section>
+
+<!-- RECENT INSPECTIONS TABLE -->
+<section class="table-card">
+    <div class="table-header">
+        <div>
+            <h3>Recent Field Inspections</h3>
+            <p>Latest verified measuring instruments and commodities</p>
+        </div>
+        <a href="{{ url_for('inspection_page') }}" class="btn btn-secondary" style="padding: 6px 14px; font-size: 13px;">
+            View All Inspections →
+        </a>
+    </div>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Inspector</th>
+                    <th>Instrument / Device</th>
+                    <th>Location Coordinates</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in inspections %}
+                <tr>
+                    <td><strong>{{ item.inspector }}</strong></td>
+                    <td>{{ item.instrument }}</td>
+                    <td>
+                        {% if item.latitude and item.longitude %}
+                            <a href="https://www.openstreetmap.org/?mlat={{ item.latitude }}&mlon={{ item.longitude }}#map=16/{{ item.latitude }}/{{ item.longitude }}" target="_blank" style="color: var(--primary); text-decoration: none; font-weight: 500;">
+                                📍 {{ item.location or 'View Map Pin' }}
+                            </a>
+                        {% else %}
+                            {{ item.location or 'N/A' }}
+                        {% endif %}
+                    </td>
+                    <td>{{ item.date }}</td>
+                    <td>
+                        <span class="badge badge-success">● {{ item.status }}</span>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" style="text-align: center; color: var(--text-muted);">No inspections recorded yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<!-- Leaflet JS for Map -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const map = L.map('map').setView([20.5937, 78.9629], 5);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    let marker = null;
+
+    map.on('click', function(e) {
+        const lat = e.latlng.lat;
+        const lng = e.latlng.lng;
+
+        document.getElementById('latitude').value = lat;
+        document.getElementById('longitude').value = lng;
+        document.getElementById('coordinates').innerHTML = 
+            '📍 Pinpointed Inspection Location: <strong>' + lat.toFixed(6) + ', ' + lng.toFixed(6) + '</strong>';
+
+        if (marker) map.removeLayer(marker);
+        marker = L.marker([lat, lng]).addTo(map);
+        marker.bindPopup('Inspection Pin<br>' + lat.toFixed(6) + ', ' + lng.toFixed(6)).openPopup();
+    });
+
+    setTimeout(function() {
+        map.invalidateSize();
+    }, 300);
+});
+</script>
+{% endblock %}

@@ -1,0 +1,383 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | LegalMetrix AI{% endblock %}
+
+{% block head %}
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Compliance & Enforcement Dashboard</h1>
+    <p>AI-driven analytics: Master Dataset comparison, Random Forest ML risk prioritization, and RAG statutory rule checks.</p>
+</div>
+
+<!-- STATS GRID -->
+<section class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon blue">📍</div>
+        <div class="stat-info">
+            <span>Total Inspections</span>
+            <div class="number">{{ inspections }}</div>
+            <small>Recorded across jurisdictions</small>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon red">⚠️</div>
+        <div class="stat-info">
+            <span>Violations Logged</span>
+            <div class="number">{{ violations }}</div>
+            <small class="negative">Pending legal action</small>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon green">🔍</div>
+        <div class="stat-info">
+            <span>Document Scans</span>
+            <div class="number">{{ scans }}</div>
+            <small class="positive">AI OCR & Dataset verification</small>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon purple">📊</div>
+        <div class="stat-info">
+            <span>Compliance Rate</span>
+            <div class="number">{{ compliance_rate }}%</div>
+            <small class="positive">Overall compliance</small>
+        </div>
+    </div>
+</section>
+
+<!-- CHART.JS ANALYTICS SECTION -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; margin-bottom: 32px;">
+    <!-- CHART 1: COMPLIANCE VERDICT -->
+    <div class="table-card" style="margin-bottom: 0;">
+        <div class="table-header">
+            <h3>Compliance Status Breakdown</h3>
+        </div>
+        <div style="position: relative; height: 240px; display: flex; align-items: center; justify-content: center;">
+            <canvas id="statusChart"></canvas>
+        </div>
+    </div>
+
+    <!-- CHART 2: ML RISK DISTRIBUTION -->
+    <div class="table-card" style="margin-bottom: 0;">
+        <div class="table-header">
+            <h3>ML Risk Prediction Distribution</h3>
+        </div>
+        <div style="position: relative; height: 240px; display: flex; align-items: center; justify-content: center;">
+            <canvas id="riskChart"></canvas>
+        </div>
+    </div>
+
+    <!-- CHART 3: MASTER DATASET DISCREPANCIES -->
+    <div class="table-card" style="margin-bottom: 0;">
+        <div class="table-header">
+            <h3>Dataset Discrepancy Matrix</h3>
+        </div>
+        <div style="position: relative; height: 240px; display: flex; align-items: center; justify-content: center;">
+            <canvas id="discrepancyChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- FLAGGED MANUFACTURERS CRITICAL ALERT -->
+{% if flagged_manufacturers %}
+<section class="table-card" style="border-left: 4px solid #dc2626; background: #fff5f5; margin-bottom: 24px;">
+    <div class="table-header">
+        <h3 style="color: #b91c1c; font-size: 18px; display: flex; align-items: center; gap: 8px;">
+            <span>🚨</span> HIGH-RISK MANUFACTURER PORTFOLIO FLAGGED FOR STATUTORY REVIEW
+        </h3>
+        <span class="badge badge-danger" style="font-size: 13px; font-weight: 800; animation: pulse 2s infinite;">
+            STATUTORY ENFORCEMENT ACTION REQUIRED
+        </span>
+    </div>
+    <div style="padding: 12px 20px;">
+        <p style="font-size: 14px; color: var(--text-dark); margin-bottom: 8px;">
+            The following manufacturers have accumulated severe repeated compliance violations across their product portfolio and have crossed the critical review threshold:
+        </p>
+        <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+            {% for m in flagged_manufacturers %}
+            <a href="{{ url_for('manufacturer_detail_page', mfg_key=m.normalized_name) }}" class="btn btn-danger" style="padding: 6px 14px; font-size: 13px; text-decoration: none;">
+                🏭 {{ m.display_name }} (Risk: {{ m.risk_score|int }} • {{ m.violating_products_count }}/{{ m.unique_products_count }} Violating Products) →
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- MANUFACTURER RISK MONITORING TABLE -->
+<section class="table-card" style="margin-bottom: 32px;">
+    <div class="table-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <div>
+            <h3 style="font-size: 18px;">🏭 Manufacturer Portfolio Risk & Repeat Violation Monitor</h3>
+            <p style="font-size: 13px; color: var(--text-muted); margin-top: 2px;">
+                Cumulative statutory risk tracking across manufacturer portfolios (Normalized entity mapping & repeat violation detection).
+            </p>
+        </div>
+        <span class="scan-tag" style="background: var(--bg-card-light); color: var(--primary); padding: 4px 12px; border-radius: 16px; font-size: 12px; font-weight: 700; border: 1px solid var(--border);">
+            {{ manufacturer_risks|length }} Manufacturers Tracked
+        </span>
+    </div>
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Manufacturer / Company</th>
+                    <th>Products Scanned</th>
+                    <th>Violating Products</th>
+                    <th>Violation Rate</th>
+                    <th>Risk Score</th>
+                    <th>Risk Level</th>
+                    <th>Review Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for m in manufacturer_risks %}
+                <tr {% if m.status == 'FLAGGED_FOR_REVIEW' or m.risk_level == 'CRITICAL' %}style="background: #fff8f8;"{% endif %}>
+                    <td>
+                        <strong style="font-size: 14px;">{{ m.display_name }}</strong>
+                        {% if m.recurring_patterns %}
+                        <div style="font-size: 11px; color: var(--danger); margin-top: 3px;">
+                            ⚠️ {{ m.recurring_patterns[0] }}
+                        </div>
+                        {% endif %}
+                    </td>
+                    <td>{{ m.unique_products_count }} <small style="color: var(--text-muted);">({{ m.total_scans }} scans)</small></td>
+                    <td>
+                        {% if m.violating_products_count > 0 %}
+                        <span style="color: var(--danger); font-weight: 700;">{{ m.violating_products_count }} / {{ m.unique_products_count }}</span>
+                        {% else %}
+                        <span style="color: var(--success); font-weight: 600;">0</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if m.violation_rate > 50 %}
+                        <span class="badge badge-danger">{{ m.violation_rate }}%</span>
+                        {% elif m.violation_rate > 0 %}
+                        <span class="badge badge-warning">{{ m.violation_rate }}%</span>
+                        {% else %}
+                        <span class="badge badge-success">0%</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <strong style="font-size: 15px; color: {% if m.risk_score >= 80 %}#b91c1c{% elif m.risk_score >= 50 %}#c2410c{% elif m.risk_score >= 20 %}#b45309{% else %}#15803d{% endif %};">
+                            {{ m.risk_score|int }}
+                        </strong>
+                    </td>
+                    <td>
+                        {% if m.risk_level == 'CRITICAL' %}
+                        <span class="badge badge-danger">CRITICAL</span>
+                        {% elif m.risk_level == 'HIGH' %}
+                        <span class="badge badge-danger">HIGH</span>
+                        {% elif m.risk_level == 'MEDIUM' %}
+                        <span class="badge badge-warning">MEDIUM</span>
+                        {% else %}
+                        <span class="badge badge-success">LOW</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if m.status == 'FLAGGED_FOR_REVIEW' or m.risk_level == 'CRITICAL' %}
+                        <span class="badge badge-danger" style="font-weight: 800;">🚨 REVIEW</span>
+                        {% elif m.status == 'HIGH_RISK' or m.risk_level == 'HIGH' %}
+                        <span class="badge badge-danger">ACTION REQ</span>
+                        {% elif m.status == 'MONITOR' or m.risk_level == 'MEDIUM' %}
+                        <span class="badge badge-warning">MONITOR</span>
+                        {% else %}
+                        <span class="badge badge-success">OK</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{{ url_for('manufacturer_detail_page', mfg_key=m.normalized_name) }}" class="btn btn-secondary" style="padding: 4px 10px; font-size: 12px; text-decoration: none;">
+                            📊 Profile →
+                        </a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="8" style="text-align: center; color: var(--text-muted); padding: 24px;">
+                        No manufacturer portfolio scans logged yet. Process a packaged commodity scan to initialize automated manufacturer risk tracking.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<!-- QUICK ACTIONS -->
+<div class="form-card" style="margin-bottom: 32px;">
+    <h2>Quick Management Actions</h2>
+    <div style="display: flex; gap: 14px; flex-wrap: wrap;">
+        <a href="{{ url_for('scan') }}" class="btn btn-primary">
+            <span>🔍</span> New Label Scan
+        </a>
+        <a href="{{ url_for('inspection_page') }}" class="btn btn-secondary">
+            <span>📍</span> Record Inspection
+        </a>
+        <a href="{{ url_for('violation_page') }}" class="btn btn-danger">
+            <span>⚠️</span> File Violation Report
+        </a>
+        <a href="{{ url_for('reports') }}" class="btn btn-secondary">
+            <span>📑</span> Export Reports
+        </a>
+    </div>
+</div>
+
+<!-- RECENT ACTIVITY TABLES -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 24px;">
+    <section class="table-card" style="margin-bottom: 0;">
+        <div class="table-header">
+            <h3>Recent Field Inspections</h3>
+            <a href="{{ url_for('inspection_page') }}" style="color: var(--primary); text-decoration: none; font-size: 13px; font-weight: 600;">View All →</a>
+        </div>
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Inspector</th>
+                        <th>Device / Scale</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in recent_inspections %}
+                    <tr>
+                        <td><strong>{{ item.inspector }}</strong></td>
+                        <td>{{ item.instrument }}</td>
+                        <td>{{ item.date }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="3" style="text-align: center;">No inspections recorded.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="table-card" style="margin-bottom: 0;">
+        <div class="table-header">
+            <h3>Recent Violations Logged</h3>
+            <a href="{{ url_for('violation_page') }}" style="color: var(--primary); text-decoration: none; font-size: 13px; font-weight: 600;">View All →</a>
+        </div>
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Establishment</th>
+                        <th>Severity</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in recent_violations %}
+                    <tr>
+                        <td><strong>{{ item.business }}</strong></td>
+                        <td>
+                            <span class="badge badge-danger">{{ item.severity }}</span>
+                        </td>
+                        <td>{{ item.date }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="3" style="text-align: center;">No violations recorded.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    fetch("/api/chart-data")
+        .then(res => res.json())
+        .then(data => {
+            // Render Status Doughnut Chart
+            const statusLabels = Object.keys(data.status_distribution);
+            const statusColors = statusLabels.map(label => {
+                if (label.includes("Violation")) return "#ef4444";
+                if (label.includes("Review")) return "#f59e0b";
+                return "#10b981";
+            });
+
+            const ctxStatus = document.getElementById('statusChart').getContext('2d');
+            new Chart(ctxStatus, {
+                type: 'doughnut',
+                data: {
+                    labels: statusLabels,
+                    datasets: [{
+                        data: Object.values(data.status_distribution),
+                        backgroundColor: statusColors,
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom' } }
+                }
+            });
+
+            // Render Risk Bar Chart (High Risk = RED, Medium = AMBER, Low = GREEN)
+            const riskLabels = Object.keys(data.risk_distribution);
+            const riskColors = riskLabels.map(label => {
+                if (label.includes("High")) return "#ef4444"; // Red for High Risk
+                if (label.includes("Medium")) return "#f59e0b"; // Orange/Amber for Medium Risk
+                return "#10b981"; // Green for Low Risk
+            });
+
+            const ctxRisk = document.getElementById('riskChart').getContext('2d');
+            new Chart(ctxRisk, {
+                type: 'bar',
+                data: {
+                    labels: riskLabels,
+                    datasets: [{
+                        label: 'Scans',
+                        data: Object.values(data.risk_distribution),
+                        backgroundColor: riskColors,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+                }
+            });
+
+            // Render Master Dataset Discrepancies Bar Chart
+            if (document.getElementById('discrepancyChart')) {
+                const ctxDisc = document.getElementById('discrepancyChart').getContext('2d');
+                new Chart(ctxDisc, {
+                    type: 'bar',
+                    data: {
+                        labels: Object.keys(data.dataset_discrepancies),
+                        datasets: [{
+                            label: 'Discrepancy Count',
+                            data: Object.values(data.dataset_discrepancies),
+                            backgroundColor: '#38bdf8',
+                            borderRadius: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        indexAxis: 'y',
+                        plugins: { legend: { display: false } },
+                        scales: { x: { beginAtZero: true, ticks: { precision: 0 } } }
+                    }
+                });
+            }
+        });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}Violations | LegalMetrix{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Legal Metrology Violation Logging</h1>
+    <p>File and review offenses under Legal Metrology Act & Packaged Commodities Rules.</p>
+</div>
+
+<!-- RECORD VIOLATION FORM -->
+<div class="form-card">
+    <h2>File New Violation Report</h2>
+
+    <form method="POST" action="{{ url_for('add_violation') }}">
+        <div class="form-group">
+            <label for="business">Establishment / Business Name</label>
+            <input type="text" name="business" id="business" placeholder="e.g. Apex Supermarket Pvt Ltd, City Retail" required>
+        </div>
+
+        <div class="form-group">
+            <label for="violation">Violation Description</label>
+            <input type="text" name="violation" id="violation" placeholder="e.g. Missing Manufacturer Name & Customer Care Details, Uncalibrated scale" required>
+        </div>
+
+        <div class="form-group">
+            <label for="severity">Violation Severity Level</label>
+            <select name="severity" id="severity" required>
+                <option value="">Select severity level</option>
+                <option value="Low">Low - Technical Warning</option>
+                <option value="Medium">Medium - Statutory Notice Issued</option>
+                <option value="High">High - Seizure & Prosecution Notice</option>
+            </select>
+        </div>
+
+        <button type="submit" class="btn btn-danger">
+            <span>⚠️</span> Record Statutory Violation
+        </button>
+    </form>
+</div>
+
+<!-- VIOLATIONS RECORDS TABLE -->
+<section class="table-card">
+    <div class="table-header" style="display: flex; justify-content: space-between; align-items: center;">
+        <h3>Statutory Violation Records</h3>
+        <a href="{{ url_for('download_department_pdf') }}" class="btn btn-secondary" style="padding: 6px 14px; font-size: 13px;">
+            📄 Download Department PDF Report
+        </a>
+    </div>
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Establishment</th>
+                    <th>Violation Description</th>
+                    <th>Severity</th>
+                    <th>Recorded Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in violations %}
+                <tr>
+                    <td><strong>{{ item.business }}</strong></td>
+                    <td>{{ item.violation }}</td>
+                    <td>
+                        <span class="badge {% if item.severity == 'High' %}badge-danger{% elif item.severity == 'Medium' %}badge-warning{% else %}badge-info{% endif %}">
+                            {{ item.severity }}
+                        </span>
+                    </td>
+                    <td>{{ item.date }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4" style="text-align: center; color: var(--text-muted);">No statutory violations recorded yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+
+{% block title %}Inspector Feedback | LegalMetrix AI{% endblock %}
+
+{% block content %}
+<div class="page-header" style="margin-bottom: 24px;">
+    <h1 style="font-size: 28px; font-weight: 800; color: #ffffff;">💬 Inspector Feedback & Analysis Audit</h1>
+    <p style="color: var(--text-muted); font-size: 14px;">Evaluate the accuracy of the AI OCR extraction, rule engine classification, and statutory RAG explanations.</p>
+</div>
+
+<!-- FEEDBACK FORM CARD -->
+<section class="form-card" style="margin-bottom: 32px; padding: 28px;">
+    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 14px;">
+        <div>
+            <h3 style="font-size: 18px; font-weight: 700; color: #ffffff;">Submit Rule Engine & AI Analysis Feedback</h3>
+            <p style="font-size: 13px; color: var(--text-muted); margin: 0;">Help refine our Legal Metrology rule engine and Tesseract OCR model performance.</p>
+        </div>
+        <span class="badge badge-success" style="font-size: 11px;">
+            🔍 Verified Inspector Form
+        </span>
+    </div>
+
+    <form method="POST" action="{{ url_for('feedback_page') }}">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; margin-bottom: 20px;">
+            
+            <!-- RATING SELECTOR -->
+            <div class="form-group">
+                <label style="display: block; font-size: 13px; font-weight: 600; color: var(--text-muted); margin-bottom: 8px;">
+                    Analysis Accuracy Rating
+                </label>
+                <select name="rating" class="form-control" style="width: 100%; padding: 10px 14px; background: rgba(15, 23, 42, 0.8); border: 1px solid var(--border); border-radius: var(--radius-sm); color: #ffffff; font-size: 14px;">
+                    <option value="5">⭐⭐⭐⭐⭐ 5/5 - Perfect Analysis & High Confidence</option>
+                    <option value="4">⭐⭐⭐⭐ 4/5 - Highly Accurate (Minor Discrepancy)</option>
+                    <option value="3">⭐⭐⭐ 3/5 - Acceptable (Needs Manual Verification)</option>
+                    <option value="2">⭐⭐ 2/5 - Poor OCR / False Misclassification</option>
+                    <option value="1">⭐ 1/5 - Incorrect Analysis / Engine Error</option>
+                </select>
+            </div>
+
+            <!-- FEEDBACK CATEGORY -->
+            <div class="form-group">
+                <label style="display: block; font-size: 13px; font-weight: 600; color: var(--text-muted); margin-bottom: 8px;">
+                    Engine Category Tested
+                </label>
+                <select name="category" class="form-control" style="width: 100%; padding: 10px 14px; background: rgba(15, 23, 42, 0.8); border: 1px solid var(--border); border-radius: var(--radius-sm); color: #ffffff; font-size: 14px;">
+                    <option value="Rule Engine Accuracy">⚖️ Legal Rule Engine Accuracy (Rules 6, 8, 9, 13)</option>
+                    <option value="OCR Text Extraction">🔍 OpenCV & Tesseract OCR Text Parsing</option>
+                    <option value="Master Dataset Match">📦 Master Product Dataset Matcher (RapidFuzz)</option>
+                    <option value="RAG Statutory Explanation">📜 RAG Legal Explanation Agent</option>
+                    <option value="System Performance & UX">⚡ System Speed & UI/UX Experience</option>
+                </select>
+            </div>
+
+            <!-- ACCURACY VERDICT -->
+            <div class="form-group">
+                <label style="display: block; font-size: 13px; font-weight: 600; color: var(--text-muted); margin-bottom: 8px;">
+                    Verdict Classification
+                </label>
+                <select name="accuracy_status" class="form-control" style="width: 100%; padding: 10px 14px; background: rgba(15, 23, 42, 0.8); border: 1px solid var(--border); border-radius: var(--radius-sm); color: #ffffff; font-size: 14px;">
+                    <option value="🎯 Accurate Analysis">🎯 Accurate Analysis (No Correction Needed)</option>
+                    <option value="⚠️ Minor OCR Discrepancy">⚠️ Minor OCR Spelling Discrepancy</option>
+                    <option value="❌ Rule Engine Misclassification">❌ Rule Engine Misclassification</option>
+                    <option value="💡 System Suggestion">💡 Feature / Logic Suggestion</option>
+                </select>
+            </div>
+
+            <!-- LINKED SCAN REF ID -->
+            <div class="form-group">
+                <label style="display: block; font-size: 13px; font-weight: 600; color: var(--text-muted); margin-bottom: 8px;">
+                    Link Scanned Record (Optional)
+                </label>
+                <select name="scan_id" class="form-control" style="width: 100%; padding: 10px 14px; background: rgba(15, 23, 42, 0.8); border: 1px solid var(--border); border-radius: var(--radius-sm); color: #ffffff; font-size: 14px;">
+                    <option value="General App Feedback">-- General System Audit --</option>
+                    {% for scan in scans %}
+                    <option value="LM-SCAN-{{ scan.id }} ({{ scan.commodity }})">LM-SCAN-{{ scan.id }} — {{ scan.commodity }} ({{ scan.date }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <!-- QUICK PRESET SHORTCUTS -->
+        <div style="margin-bottom: 14px;">
+            <label style="font-size: 12px; font-weight: 600; color: var(--text-muted);">Quick Feedback Presets:</label>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px;">
+                <button type="button" class="btn btn-secondary" style="padding: 4px 10px; font-size: 11px;" onclick="setPreset('🎯 OCR text and declarations extracted 100% accurately without any missing fields.')">🎯 100% Accurate OCR</button>
+                <button type="button" class="btn btn-secondary" style="padding: 4px 10px; font-size: 11px;" onclick="setPreset('⚠️ Date validation correctly caught invalid date format on label panel.')">⚠️ Date Format Check Verified</button>
+                <button type="button" class="btn btn-secondary" style="padding: 4px 10px; font-size: 11px;" onclick="setPreset('📦 Master Dataset matched commodity & detected net quantity deficit correctly.')">📦 Quantity Deficit Correct</button>
+                <button type="button" class="btn btn-secondary" style="padding: 4px 10px; font-size: 11px;" onclick="setPreset('📜 Statutory RAG explanation citing Legal Metrology Rule 6 was accurate.')">📜 RAG Explanation Precise</button>
+            </div>
+        </div>
+
+        <!-- COMMENTS TEXTAREA -->
+        <div class="form-group" style="margin-bottom: 20px;">
+            <label style="display: block; font-size: 13px; font-weight: 600; color: var(--text-muted); margin-bottom: 8px;">
+                Detailed Inspector Feedback & Audit Notes
+            </label>
+            <textarea id="feedbackComments" name="comments" rows="3" required placeholder="Describe whether the OCR, date validation, unit normalization, or dataset matching evaluated the commodity label correctly..." style="width: 100%; padding: 12px; background: rgba(15, 23, 42, 0.8); border: 1px solid var(--border); border-radius: var(--radius-sm); color: #ffffff; font-size: 14px; resize: vertical;"></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            <span>💬</span> Submit Inspector Feedback & Audit Record
+        </button>
+    </form>
+</section>
+
+<!-- FEEDBACK AUDIT LOG TABLE -->
+<section class="table-card">
+    <div class="table-header" style="display: flex; justify-content: space-between; align-items: center;">
+        <div>
+            <h3>Inspector Feedback & Model Audit Trail</h3>
+            <p style="font-size: 12px; color: var(--text-muted); margin: 0;">Historical evaluations submitted by authorized field officers</p>
+        </div>
+        <span class="badge badge-info" style="font-size: 12px;">Total Entries: {{ feedbacks|length }}</span>
+    </div>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Ref ID</th>
+                    <th>Inspector</th>
+                    <th>Rating</th>
+                    <th>Category</th>
+                    <th>Verdict Status</th>
+                    <th>Linked Audit</th>
+                    <th>Comments & Notes</th>
+                    <th>Date Submitted</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for fb in feedbacks %}
+                <tr>
+                    <td><strong>FB-{{ fb.id }}</strong></td>
+                    <td><strong>{{ fb.inspector }}</strong></td>
+                    <td>
+                        <span style="color: #f59e0b; font-size: 13px;">
+                            {% for i in range(fb.rating) %}⭐{% endfor %}
+                        </span>
+                    </td>
+                    <td>{{ fb.category }}</td>
+                    <td>
+                        <span class="badge {% if 'Accurate' in fb.accuracy_status %}badge-success{% elif 'Minor' in fb.accuracy_status %}badge-warning{% else %}badge-danger{% endif %}">
+                            {{ fb.accuracy_status }}
+                        </span>
+                    </td>
+                    <td><small style="color: var(--primary);">{{ fb.scan_id or 'General' }}</small></td>
+                    <td style="max-width: 280px; font-size: 13px; color: #cbd5e1;">{{ fb.comments }}</td>
+                    <td><small>{{ fb.date }}</small></td>
+                    <td>
+                        <a href="{{ url_for('delete_feedback_route', feedback_id=fb.id) }}" class="btn btn-outline" style="padding: 3px 8px; font-size: 11px; color: var(--danger); border-color: var(--danger);" onclick="return confirm('Delete this feedback entry?');">
+                            🗑️ Delete
+                        </a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="9" style="text-align: center; color: var(--text-muted);">No inspector feedback recorded yet. Submit your evaluation above!</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<script>
+function setPreset(text) {
+    document.getElementById('feedbackComments').value = text;
+}
+</script>
+{% endblock %}

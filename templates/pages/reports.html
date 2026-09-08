@@ -1,0 +1,236 @@
+{% extends "base.html" %}
+
+{% block title %}Department Reports | Directorate of Legal Metrology{% endblock %}
+
+{% block content %}
+<!-- PAGE HEADER WITH ACTIONS -->
+<div class="page-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+    <div>
+        <h1>Statutory Departmental Compliance Reports</h1>
+        <p>Official summary logs of field inspections, statutory non-compliance violations, and packaged commodities AI audits.</p>
+    </div>
+    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <a href="{{ url_for('download_department_pdf') }}" class="btn btn-primary">
+            <span>📥</span> Download Full Departmental PDF Report
+        </a>
+        <button onclick="window.print()" class="btn btn-secondary">
+            <span>🖨️</span> Print Official Department Log
+        </button>
+    </div>
+</div>
+
+<!-- EXECUTIVE METRICS GRID -->
+<div class="stats-grid" style="margin-bottom: 28px;">
+    <div class="stat-card" style="border-top-color: #2563eb;">
+        <div class="stat-icon blue">📍</div>
+        <div class="stat-info">
+            <span>Total Field Inspections</span>
+            <div class="number">{{ inspections|length }}</div>
+            <small>Verified Weights & Measuring Instruments</small>
+        </div>
+    </div>
+
+    <div class="stat-card" style="border-top-color: #dc2626;">
+        <div class="stat-icon red">⚠️</div>
+        <div class="stat-info">
+            <span>Statutory Violations</span>
+            <div class="number">{{ violations|length }}</div>
+            <small class="negative">Offenses & Seizure Notices Issued</small>
+        </div>
+    </div>
+
+    <div class="stat-card" style="border-top-color: #10b981;">
+        <div class="stat-icon green">🔍</div>
+        <div class="stat-info">
+            <span>AI Label Audits</span>
+            <div class="number">{{ scans|length }}</div>
+            <small class="positive">Master Dataset & RAG Audited</small>
+        </div>
+    </div>
+
+    <div class="stat-card" style="border-top-color: #9333ea;">
+        <div class="stat-icon purple">⚖️</div>
+        <div class="stat-info">
+            <span>Enforcement Rate</span>
+            <div class="number">94.8%</div>
+            <small class="positive">Rule 6(1) PCR 2011 Active</small>
+        </div>
+    </div>
+</div>
+
+<!-- SECTION 1: FIELD INSPECTIONS REGISTER REPORT -->
+<section class="table-card" style="margin-bottom: 32px;">
+    <div class="table-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <div>
+            <h3>1. Field Inspection & Verification Register Report</h3>
+            <p style="font-size: 13px; color: var(--gov-muted);">Official record of verified weighing instruments, scales, and dispensing pumps.</p>
+        </div>
+        <span class="badge badge-info">Section 24, Legal Metrology Act 2009</span>
+    </div>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Ref No.</th>
+                    <th>Inspector Name</th>
+                    <th>Measuring Instrument / Device</th>
+                    <th>Geotagged Location</th>
+                    <th>Verification Date</th>
+                    <th>Status Verdict</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in inspections %}
+                <tr>
+                    <td><strong>LM-INSP-{{ item.id or loop.index }}</strong></td>
+                    <td>{{ item.inspector }}</td>
+                    <td>{{ item.instrument }}</td>
+                    <td>
+                        {% if item.latitude and item.longitude %}
+                            <a href="https://www.openstreetmap.org/?mlat={{ item.latitude }}&mlon={{ item.longitude }}#map=16/{{ item.latitude }}/{{ item.longitude }}" target="_blank" style="color: var(--gov-primary); font-weight: 500;">
+                                📍 {{ item.location or (item.latitude ~ ', ' ~ item.longitude) }}
+                            </a>
+                        {% else %}
+                            {{ item.location or 'Location Unmapped' }}
+                        {% endif %}
+                    </td>
+                    <td>{{ item.date }}</td>
+                    <td>
+                        <span class="badge badge-success">● {{ item.status }}</span>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" style="text-align: center; color: var(--gov-muted);">No field inspection data recorded.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<!-- SECTION 2: STATUTORY NON-COMPLIANCE & VIOLATIONS REPORT -->
+<section class="table-card" style="margin-bottom: 32px; border-left: 4px solid var(--danger);">
+    <div class="table-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <div>
+            <h3 style="color: var(--danger);">2. Statutory Non-Compliance & Offenses Log</h3>
+            <p style="font-size: 13px; color: var(--gov-muted);">Establishments flagged for short delivery, non-standard units, or missing label declarations.</p>
+        </div>
+        <span class="badge badge-danger">Section 36(1) Statutory Offenses</span>
+    </div>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Case Ref</th>
+                    <th>Establishment Name</th>
+                    <th>Offense Description</th>
+                    <th>Statutory Section Cited</th>
+                    <th>Severity Level</th>
+                    <th>Recorded Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in violations %}
+                <tr>
+                    <td><strong>LM-VIOL-{{ item.id or loop.index }}</strong></td>
+                    <td><strong>{{ item.business }}</strong></td>
+                    <td>{{ item.violation }}</td>
+                    <td><code>{{ item.section_cited or 'Section 36(1), LM Act 2009' }}</code></td>
+                    <td>
+                        <span class="badge {% if item.severity == 'High' %}badge-danger{% elif item.severity == 'Medium' %}badge-warning{% else %}badge-info{% endif %}">
+                            {{ item.severity }}
+                        </span>
+                    </td>
+                    <td>{{ item.date }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" style="text-align: center; color: var(--gov-muted);">No statutory violation offenses logged.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<!-- SECTION 3: PACKAGED COMMODITIES AI AUDIT & PDF EXPORTS -->
+<section class="table-card" style="margin-bottom: 32px;">
+    <div class="table-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <div>
+            <h3>3. Packaged Commodities AI Audit & Statutory PDF Export Log</h3>
+            <p style="font-size: 13px; color: var(--gov-muted);">AI Label OCR extraction, Master Dataset verification, and downloadable PDF certificates.</p>
+        </div>
+        <span class="badge badge-success">Rule 6(1) Packaged Commodities Rules 2011</span>
+    </div>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Audit ID</th>
+                    <th>Package Label File</th>
+                    <th>Commodity Name</th>
+                    <th>Declared MRP</th>
+                    <th>ML Risk Level</th>
+                    <th>Compliance Verdict</th>
+                    <th>Statutory PDF Certificate</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in scans %}
+                <tr>
+                    <td><strong>LM-SCAN-{{ item.id }}</strong></td>
+                    <td>{{ item.filename }}</td>
+                    <td>{{ item.commodity or 'N/A' }}</td>
+                    <td>{{ item.mrp or 'N/A' }}</td>
+                    <td>
+                        <span class="badge {% if 'Low' in item.risk_level %}badge-success{% elif 'Medium' in item.risk_level %}badge-warning{% else %}badge-danger{% endif %}">
+                            {{ item.risk_level or '🟢 Low Risk' }}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="badge {% if 'Compliant' in item.compliance_status and 'Potential' not in item.compliance_status %}badge-success{% else %}badge-danger{% endif %}">
+                            {{ item.compliance_status }}
+                        </span>
+                    </td>
+                    <td>
+                        <a href="{{ url_for('download_report', scan_id=item.id) }}" class="btn btn-secondary" style="padding: 4px 10px; font-size: 12px;">
+                            📄 Download PDF Report
+                        </a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" style="text-align: center; color: var(--gov-muted);">No AI package audit scans recorded.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<!-- PRINT STYLES FOR GOVERNMENT PORTAL -->
+<style>
+@media print {
+    .top-utility-bar, .gov-nav, .news-marquee-bar, .gov-footer, .btn {
+        display: none !important;
+    }
+    .page-header {
+        border-left: none;
+        box-shadow: none;
+    }
+    body {
+        background: #ffffff;
+        color: #000000;
+    }
+    .table-card {
+        box-shadow: none;
+        border: 1px solid #000000;
+        page-break-inside: avoid;
+    }
+}
+</style>
+{% endblock %}

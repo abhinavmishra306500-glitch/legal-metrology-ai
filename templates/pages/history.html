@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}Scan History | LegalMetrix{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Legal Metrology Scan History</h1>
+    <p>Historical audit trail of all scanned packaged commodity labels and verification logs.</p>
+</div>
+
+<section class="table-card">
+    <div class="table-header" style="display: flex; justify-content: space-between; align-items: center;">
+        <h3>Historical Label Audits</h3>
+        {% if history %}
+        <a href="{{ url_for('clear_scans_route') }}" class="btn btn-outline" style="padding: 4px 12px; font-size: 12px; border-color: var(--danger); color: var(--danger);" onclick="return confirm('Clear all scan history permanently?');">
+            🗑️ Clear All History
+        </a>
+        {% endif %}
+    </div>
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Ref ID</th>
+                    <th>Filename</th>
+                    <th>Commodity</th>
+                    <th>MRP</th>
+                    <th>Net Quantity</th>
+                    <th>Scan Date</th>
+                    <th>Compliance Result</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in history %}
+                <tr>
+                    <td><strong>LM-SCAN-{{ item.id }}</strong></td>
+                    <td>{{ item.filename }}</td>
+                    <td>{{ item.commodity or 'N/A' }}</td>
+                    <td>{{ item.mrp or 'N/A' }}</td>
+                    <td>{{ item.net_qty or 'N/A' }}</td>
+                    <td>{{ item.date }}</td>
+                    <td>
+                        <span class="badge {% if 'Compliant' in item.compliance_status or 'Compliant' in item.compliance or item.status == 'Completed' %}badge-success{% else %}badge-danger{% endif %}">
+                            {{ item.compliance_status or item.compliance or item.status }}
+                        </span>
+                    </td>
+                    <td style="display: flex; gap: 6px;">
+                        <a href="{{ url_for('download_report', scan_id=item.id) }}" class="btn btn-secondary" style="padding: 4px 8px; font-size: 11px;">
+                            📄 PDF
+                        </a>
+                        <a href="{{ url_for('delete_scan_route', scan_id=item.id) }}" class="btn btn-outline" style="padding: 4px 8px; font-size: 11px; color: var(--danger); border-color: var(--danger);" onclick="return confirm('Delete this scan record?');">
+                            🗑️ Delete
+                        </a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="8" style="text-align: center; color: var(--text-muted);">No scan history available.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

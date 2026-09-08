@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}LegalMetrix | AI Legal Metrology Platform{% endblock %}</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- CSS & Three.js WebGL Library -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/ai-assistant.css') }}">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    <!-- React 18, ReactDOM 18 & Babel for Ultra-Animated React UI/UX Components -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    {% block head %}{% endblock %}
+</head>
+
+<body class="{% if request.endpoint == 'login' %}page-login{% endif %}">
+    <!-- GOVTECH AMBIENT BACKGROUND CANVAS -->
+    <canvas id="govCanvas"></canvas>
+
+    <!-- SLIDE-OUT SIDE DRAWER OVERLAY & MENU -->
+    <div class="drawer-overlay" id="drawerOverlay" onclick="toggleDrawer(false)"></div>
+    <aside class="slide-drawer" id="slideDrawer">
+        <div class="drawer-header">
+            <a href="{{ url_for('home') }}" class="logo">
+                <span class="logo-icon">⚖</span>
+                <span class="logo-text">Legal<span class="highlight">Metrix</span></span>
+            </a>
+            <button type="button" class="drawer-close-btn" onclick="toggleDrawer(false)" aria-label="Close menu">✕</button>
+        </div>
+        <div class="drawer-content">
+            <div class="drawer-section">
+                <span class="drawer-section-title">CORE AI PLATFORM</span>
+                <a href="{{ url_for('home') }}" class="drawer-item {% if request.endpoint == 'home' %}active{% endif %}">
+                    <span>🏠</span> Home Dashboard
+                </a>
+                <a href="{{ url_for('dashboard') }}" class="drawer-item {% if request.endpoint == 'dashboard' %}active{% endif %}">
+                    <span>📊</span> Analytics & Metrics
+                </a>
+                <a href="{{ url_for('scan') }}" class="drawer-item {% if request.endpoint == 'scan' %}active{% endif %}">
+                    <span>🔍</span> Label Scanner & Audit
+                </a>
+            </div>
+
+            <div class="drawer-section">
+                <span class="drawer-section-title">FIELD ENFORCEMENT</span>
+                <a href="{{ url_for('inspection_page') }}" class="drawer-item {% if request.endpoint == 'inspection_page' %}active{% endif %}">
+                    <span>📍</span> Geotagged Inspections
+                </a>
+                <a href="{{ url_for('violation_page') }}" class="drawer-item {% if request.endpoint == 'violation_page' %}active{% endif %}">
+                    <span>⚠️</span> Violations Registry
+                </a>
+                <a href="{{ url_for('reports') }}" class="drawer-item {% if request.endpoint == 'reports' %}active{% endif %}">
+                    <span>📑</span> Statutory PDF Reports
+                </a>
+            </div>
+
+            <div class="drawer-section">
+                <span class="drawer-section-title">SYSTEM AUDIT & LEGAL KNOWLEDGE</span>
+                <a href="{{ url_for('admin_legal_data') }}" class="drawer-item {% if request.endpoint == 'admin_legal_data' %}active{% endif %}">
+                    <span>⚙️</span> Legal Data & Rules Portal
+                </a>
+                <a href="{{ url_for('history') }}" class="drawer-item {% if request.endpoint == 'history' %}active{% endif %}">
+                    <span>📜</span> Historical Scan Logs
+                </a>
+                <a href="{{ url_for('feedback_page') }}" class="drawer-item {% if request.endpoint == 'feedback_page' %}active{% endif %}">
+                    <span>💬</span> Inspector Feedback
+                </a>
+                <a href="{{ url_for('about') }}" class="drawer-item {% if request.endpoint == 'about' %}active{% endif %}">
+                    <span>ℹ️</span> About System
+                </a>
+            </div>
+        </div>
+
+        <!-- DRAWER FOOTER LOGOUT & USER BADGE -->
+        <div class="drawer-footer" style="padding: 18px 20px; border-top: 1px solid rgba(255,255,255,0.1); background: rgba(15, 23, 42, 0.9);">
+            {% if session.get('user') %}
+            <div style="margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between;">
+                <div>
+                    <strong style="display: block; color: #ffffff; font-size: 14px;">{{ session['user']['name'] }}</strong>
+                    <small style="color: var(--primary); font-size: 11px;">{{ session['user'].get('badge', 'Authorized Session') }}</small>
+                </div>
+                <span class="status-dot"></span>
+            </div>
+            <a href="{{ url_for('logout') }}" class="btn btn-outline" style="width: 100%; justify-content: center; color: var(--danger); border-color: rgba(239, 68, 68, 0.4); font-size: 13px;">
+                🚪 Logout from Portal
+            </a>
+            {% else %}
+            <a href="{{ url_for('login') }}" class="btn btn-primary" style="width: 100%; justify-content: center; font-size: 13px;">
+                🔓 Sign In to Portal
+            </a>
+            {% endif %}
+        </div>
+    </aside>
+
+    <!-- STICKY TOP NAVIGATION NAVBAR -->
+    {% if request.endpoint != 'login' %}
+    <header class="navbar">
+        <div class="navbar-container">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <button type="button" class="hamburger-btn" onclick="toggleDrawer(true)" aria-label="Open Navigation Menu">
+                    ☰
+                </button>
+                <a href="{{ url_for('home') }}" class="logo">
+                    <span class="logo-icon">⚖</span>
+                    <span class="logo-text">Legal<span class="highlight">Metrix</span></span>
+                </a>
+            </div>
+
+            <!-- Sleek Top Quick Nav Pills -->
+            <nav class="nav-links">
+                <a href="{{ url_for('home') }}" class="nav-item {% if request.endpoint == 'home' %}active{% endif %}">
+                    <span>🏠</span> Home
+                </a>
+                <a href="{{ url_for('dashboard') }}" class="nav-item {% if request.endpoint == 'dashboard' %}active{% endif %}">
+                    <span>📊</span> Dashboard
+                </a>
+                <a href="{{ url_for('inspection_page') }}" class="nav-item {% if request.endpoint == 'inspection_page' %}active{% endif %}">
+                    <span>📍</span> Inspections
+                </a>
+                <a href="{{ url_for('feedback_page') }}" class="nav-item {% if request.endpoint == 'feedback_page' %}active{% endif %}">
+                    <span>💬</span> Feedback
+                </a>
+            </nav>
+
+            <div class="user-badge-group" style="display: flex; align-items: center; gap: 12px;">
+                {% if session.get('user') %}
+                <div class="user-badge" style="background: var(--bg-alt); border: 1px solid var(--border); padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 6px;">
+                    <span class="status-dot"></span>
+                    <span>{{ session['user']['name'] }}</span>
+                    <span class="badge {% if session['user']['role'] == 'admin' %}badge-success{% else %}badge-info{% endif %}" style="font-size: 11px; padding: 2px 8px;">
+                        {% if session['user']['role'] == 'admin' %}👑 Admin{% else %}🔍 Inspector{% endif %}
+                    </span>
+                </div>
+                {% else %}
+                <a href="{{ url_for('login') }}" class="btn btn-primary" style="padding: 6px 16px; font-size: 12px; border-radius: 20px;">
+                    🔓 Sign In
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+    {% endif %}
+
+    <script>
+    function toggleDrawer(open) {
+        const drawer = document.getElementById('slideDrawer');
+        const overlay = document.getElementById('drawerOverlay');
+        if (open) {
+            drawer.classList.add('active');
+            overlay.classList.add('active');
+        } else {
+            drawer.classList.remove('active');
+            overlay.classList.remove('active');
+        }
+    }
+    </script>
+
+    <!-- MAIN CONTENT WRAPPER -->
+    <main class="main-content">
+        <div id="reactHeaderRoot"></div>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- FOOTER -->
+    {% if request.endpoint != 'login' %}
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-brand">
+                <span class="logo-icon">⚖</span>
+                <span class="logo-text">Legal<span class="highlight">Metrix</span></span>
+            </div>
+            <p>© 2026 LegalMetrix AI Platform. Packaged Commodities & Metric Enforcement System.</p>
+            <p class="footer-tagline">Ensuring measurement accuracy, dataset verification, and statutory compliance.</p>
+        </div>
+    </footer>
+
+    <!-- PERSISTENT THREE.JS AI ROBOT & CHATBOT COMPONENT -->
+    {% include 'components/ai_assistant.html' %}
+    {% endif %}
+
+    <!-- SCRIPTS & REACT 18 COMPONENTS -->
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    <script type="text/babel" src="{{ url_for('static', filename='react_components.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/ai-robot.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+
+</html>

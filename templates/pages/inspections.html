@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+
+{% block title %}Inspections | LegalMetrix{% endblock %}
+
+{% block head %}
+<!-- Leaflet CSS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Field Inspection Management</h1>
+    <p>Record, map, and track legal metrology inspections for weights, measures, and instruments.</p>
+</div>
+
+<!-- ADD INSPECTION FORM -->
+<div class="form-card">
+    <h2>Record New Inspection</h2>
+
+    <form method="POST" action="{{ url_for('add_inspection') }}" id="inspectionForm">
+        <div class="form-group">
+            <label for="inspector">Inspector Name</label>
+            <input type="text" name="inspector" id="inspector" placeholder="e.g. Inspector Rajesh Kumar" required>
+        </div>
+
+        <div class="form-group">
+            <label for="instrument">Measuring Instrument / Device</label>
+            <input type="text" name="instrument" id="instrument"
+                placeholder="e.g. Electronic Retail Scale (30 kg), Fuel Dispenser" required>
+        </div>
+
+        <div class="form-group">
+            <label>Inspection Location (Interactive Map)</label>
+            <p class="map-help">Click anywhere on the map to pinpoint the exact inspection coordinates.</p>
+            <div id="map"></div>
+        </div>
+
+        <!-- Hidden coordinates -->
+        <input type="hidden" name="latitude" id="latitude">
+        <input type="hidden" name="longitude" id="longitude">
+
+        <p id="coordinates">📍 No map location selected. Click map to set pin.</p>
+
+        <button type="submit" class="btn btn-primary">
+            <span>📍</span> Submit Inspection Record
+        </button>
+    </form>
+</div>
+
+<!-- INSPECTIONS TABLE -->
+<section class="table-card">
+    <div class="table-header" style="display: flex; justify-content: space-between; align-items: center;">
+        <h3>Recorded Field Inspections</h3>
+        <a href="{{ url_for('download_department_pdf') }}" class="btn btn-secondary" style="padding: 6px 14px; font-size: 13px;">
+            📄 Download Department PDF Report
+        </a>
+    </div>
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Inspector</th>
+                    <th>Instrument</th>
+                    <th>Location</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in inspections %}
+                <tr>
+                    <td><strong>{{ item.inspector }}</strong></td>
+                    <td>{{ item.instrument }}</td>
+                    <td>
+                        {% if item.latitude and item.longitude %}
+                        <a href="https://www.openstreetmap.org/?mlat={{ item.latitude }}&mlon={{ item.longitude }}#map=16/{{ item.latitude }}/{{ item.longitude }}"
+                            target="_blank" style="color: var(--primary); font-weight: 500;">
+                            📍 {{ item.location or (item.latitude ~ ', ' ~ item.longitude) }}
+                        </a>
+                        {% else %}
+                        {{ item.location or 'No map location' }}
+                        {% endif %}
+                    </td>
+                    <td>{{ item.date }}</td>
+                    <td>
+                        <span class="badge badge-success">
+                            ● {{ item.status }}
+                        </span>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" style="text-align: center; color: var(--text-muted);">No inspections recorded yet.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<!-- Leaflet JavaScript -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        // Initialize Map
+        const map = L.map('map').setView([20.5937, 78.9629], 5);
+
+        // OpenStreetMap tile layer
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(map);
+
+        let marker = null;
+
+        // Map Click Event
+        map.on('click', function (e) {
+            const latitude = e.latlng.lat;
+            const longitude = e.latlng.lng;
+
+            document.getElementById('latitude').value = latitude;
+            document.getElementById('longitude').value = longitude;
+
+            document.getElementById('coordinates').innerHTML =
+                '📍 Selected location: <strong>' + latitude.toFixed(6) + ', ' + longitude.toFixed(6) + '</strong>';
+
+            if (marker) {
+                map.removeLayer(marker);
+            }
+
+            marker = L.marker([latitude, longitude]).addTo(map);
+            marker.bindPopup('Inspection Pin<br>' + latitude.toFixed(6) + ', ' + longitude.toFixed(6)).openPopup();
+        });
+
+        // Form Validation for Location
+        document.getElementById('inspectionForm').addEventListener('submit', function (event) {
+            const lat = document.getElementById('latitude').value;
+            const lng = document.getElementById('longitude').value;
+
+            if (!lat || !lng) {
+                event.preventDefault();
+                alert('Please click on the map to select the inspection location pinpoint before submitting.');
+            }
+        });
+
+        setTimeout(function () {
+            map.invalidateSize();
+        }, 300);
+    });
+</script>
+{% endblock %}

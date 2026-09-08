@@ -1,0 +1,59 @@
+<!-- LEGALMETRIX THREE.JS AI ROBOT & RAG CHATBOT ASSISTANT -->
+<div class="ai-widget-container" id="aiWidgetContainer">
+    <!-- GLASSMORPHISM CHAT PANEL -->
+    <div class="ai-chat-panel" id="aiChatPanel">
+        <div class="ai-chat-header">
+            <div class="ai-chat-title">
+                <div class="ai-chat-title-icon">🤖</div>
+                <div class="ai-chat-title-text">
+                    <strong>LegalMetrix AI Assistant</strong>
+                    <small>RAG & Statutory Rule Guide</small>
+                </div>
+            </div>
+            <button type="button" class="ai-chat-close-btn" onclick="toggleAiChat(false)" title="Close Chat">✕</button>
+        </div>
+
+        <!-- QUICK CHIP SUGGESTIONS -->
+        <div class="ai-chat-chips">
+            <button type="button" class="ai-chip" onclick="sendQuickPrompt('Explain Rule 6(1) requirements')">📋 Explain Rule 6(1)</button>
+            <button type="button" class="ai-chip" onclick="sendQuickPrompt('What rule applies to Net Qty?')">⚖️ Net Qty Rules</button>
+            <button type="button" class="ai-chip" onclick="sendQuickPrompt('What should I check on packaged food?')">🔍 What to Check</button>
+            <button type="button" class="ai-chip" onclick="sendQuickPrompt('Explain MRP overcharging penalties')">💰 Overcharging Rules</button>
+        </div>
+
+        <!-- CHAT MESSAGES CONTAINER -->
+        <div class="ai-chat-messages" id="aiChatMessages">
+            <div class="ai-msg bot">
+                <p>👋 Hello Inspector! I am your <strong>LegalMetrix AI Assistant</strong>.</p>
+                <p>Ask me any question regarding statutory packaging rules, Section 36 penalties, or net quantity tolerance limits!</p>
+            </div>
+        </div>
+
+        <!-- CHAT INPUT AREA -->
+        <form class="ai-chat-input-area" id="aiChatForm" onsubmit="handleAiChatSubmit(event)">
+            <input type="text" class="ai-chat-input" id="aiChatInput" placeholder="Ask LegalMetrix AI a question..." autocomplete="off" required>
+            <button type="submit" class="ai-chat-send-btn" title="Send Message">➤</button>
+        </form>
+    </div>
+
+    <!-- 3D THREE.JS ROBOT ASSISTANT -->
+    <div class="ai-robot-wrapper" id="aiRobotWrapper" onclick="onRobotClick(event)" title="Click to talk to LegalMetrix AI">
+        <div class="ai-robot-badge" id="aiRobotBadge">
+            <span class="status-dot"></span>
+            <span id="aiRobotBadgeText">LegalMetrix AI</span>
+        </div>
+        <div id="aiRobotContainer" style="width: 100%; height: 100%;">
+            <canvas id="aiRobotCanvas"></canvas>
+        </div>
+        <!-- WEBGL FALLBACK -->
+        <div class="ai-robot-fallback" id="aiRobotFallback" style="display: none;">
+            <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="25" y="30" width="50" height="40" rx="10" fill="#94a3b8" stroke="#06b6d4" stroke-width="3"/>
+                <circle cx="40" cy="48" r="6" fill="#a5f3fc"/>
+                <circle cx="60" cy="48" r="6" fill="#a5f3fc"/>
+                <line x1="50" y1="30" x2="50" y2="15" stroke="#06b6d4" stroke-width="3"/>
+                <circle cx="50" cy="12" r="4" fill="#06b6d4"/>
+            </svg>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,272 @@
+/* =========================================================
+   LEGALMETRIX THREE.JS 3D PACKAGE SCANNER STYLES
+   ========================================================= */
+
+/* 3D Scanner Container Card */
+.three-scanner-card {
+    position: relative;
+    width: 100%;
+    min-height: 380px;
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(30, 41, 59, 0.95));
+    border: 1px solid rgba(6, 182, 212, 0.3);
+    border-radius: 20px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), 0 0 30px rgba(6, 182, 212, 0.15);
+    overflow: hidden;
+    margin-bottom: 28px;
+    backdrop-filter: blur(12px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Three.js WebGL Canvas */
+#threeScannerCanvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    outline: none;
+    z-index: 1;
+}
+
+/* Status Text Overlay Pill */
+.scanner-status-overlay {
+    position: absolute;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10;
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid rgba(6, 182, 212, 0.4);
+    padding: 8px 20px;
+    border-radius: 20px;
+    color: #a5f3fc;
+    font-size: 13px;
+    font-weight: 600;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: all 0.3s ease;
+}
+
+.scanner-status-overlay .status-spinner {
+    width: 14px;
+    height: 14px;
+    border: 2px solid rgba(6, 182, 212, 0.3);
+    border-top-color: #06b6d4;
+    border-radius: 50%;
+    animation: scannerSpin 0.8s linear infinite;
+}
+
+@keyframes scannerSpin {
+    to { transform: rotate(360deg); }
+}
+
+/* Floating OCR Field Markers Layer */
+.scanner-markers-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 5;
+    pointer-events: none;
+}
+
+.ocr-field-tag {
+    position: absolute;
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid rgba(6, 182, 212, 0.5);
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 8px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4), 0 0 10px rgba(6, 182, 212, 0.3);
+    backdrop-filter: blur(6px);
+    opacity: 0;
+    transform: scale(0.8) translateY(10px);
+    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+}
+
+.ocr-field-tag.active {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+}
+
+.ocr-field-tag.tag-success {
+    border-color: #10b981;
+    box-shadow: 0 0 12px rgba(16, 185, 129, 0.4);
+}
+
+.ocr-field-tag.tag-warning {
+    border-color: #f59e0b;
+    box-shadow: 0 0 12px rgba(245, 158, 11, 0.4);
+}
+
+.ocr-field-tag.tag-danger {
+    border-color: #ef4444;
+    box-shadow: 0 0 12px rgba(239, 68, 68, 0.4);
+}
+
+/* Tag Pointer Positions */
+.tag-mrp { top: 25%; left: 15%; }
+.tag-netqty { top: 38%; right: 15%; }
+.tag-mfg { top: 55%; left: 18%; }
+.tag-mfgdate { top: 68%; right: 18%; }
+.tag-care { bottom: 20%; left: 30%; }
+
+/* Pipeline Progress Indicator Bar */
+.scanner-pipeline-progress {
+    position: absolute;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 6px 14px;
+    border-radius: 16px;
+    backdrop-filter: blur(8px);
+}
+
+.pipeline-step {
+    font-size: 11px;
+    font-weight: 600;
+    color: #64748b;
+    padding: 3px 8px;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.pipeline-step.active {
+    color: #a5f3fc;
+    background: rgba(6, 182, 212, 0.25);
+    border: 1px solid rgba(6, 182, 212, 0.4);
+    box-shadow: 0 0 8px rgba(6, 182, 212, 0.3);
+}
+
+.pipeline-step.completed {
+    color: #34d399;
+}
+
+.pipeline-arrow {
+    color: #475569;
+    font-size: 10px;
+}
+
+/* Final Verdict Overlay Badge */
+.scanner-verdict-overlay {
+    position: absolute;
+    z-index: 12;
+    background: rgba(15, 23, 42, 0.95);
+    border: 2px solid #10b981;
+    border-radius: 16px;
+    padding: 16px 28px;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), 0 0 25px rgba(16, 185, 129, 0.4);
+    backdrop-filter: blur(12px);
+    opacity: 0;
+    transform: scale(0.7);
+    transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    pointer-events: none;
+}
+
+.scanner-verdict-overlay.active {
+    opacity: 1;
+    transform: scale(1);
+    pointer-events: auto;
+}
+
+.scanner-verdict-overlay.verdict-violation {
+    border-color: #ef4444;
+    box-shadow: 0 0 30px rgba(239, 68, 68, 0.4);
+}
+
+.scanner-verdict-overlay.verdict-review {
+    border-color: #f59e0b;
+    box-shadow: 0 0 30px rgba(245, 158, 11, 0.4);
+}
+
+.verdict-title {
+    font-size: 18px;
+    font-weight: 800;
+    color: #ffffff;
+    margin-bottom: 4px;
+}
+
+.verdict-subtitle {
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+/* CSS Scanner Fallback (When WebGL unavailable) */
+.scanner-css-fallback {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+}
+
+.css-package-box {
+    width: 140px;
+    height: 180px;
+    background: linear-gradient(135deg, #1e293b, #0f172a);
+    border: 2px solid #06b6d4;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(6, 182, 212, 0.3);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #a5f3fc;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.css-scan-beam {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: linear-gradient(90deg, transparent, #06b6d4, #a5f3fc, #06b6d4, transparent);
+    box-shadow: 0 0 15px #06b6d4, 0 0 25px #a5f3fc;
+    animation: cssBeamSweep 2.5s ease-in-out infinite;
+}
+
+@keyframes cssBeamSweep {
+    0% { top: 0%; }
+    50% { top: 96%; }
+    100% { top: 0%; }
+}
+
+/* Accessibility: Prefers Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+    .css-scan-beam, .status-spinner {
+        animation: none !important;
+    }
+    .ocr-field-tag, .scanner-verdict-overlay {
+        transition: none !important;
+    }
+}
